@@ -1,0 +1,37 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String    @id // Clerk user ID
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  sessions  Session[]
+}
+
+model Session {
+  id         String      @id @default(uuid())
+  userId     String
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic      String
+  question   String
+  createdAt  DateTime    @default(now())
+  recordings Recording[]
+}
+
+model Recording {
+  id              String   @id @default(uuid())
+  sessionId       String
+  session         Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  transcript      String
+  audioUrl        String? // Optional, if you store audio files later
+  feedback        Json // Serialized JSON from Gemini (good/bad points, tone, etc)
+  analytics       Json // Setup for filler words, etc.
+  concisedVersion String?
+  createdAt       DateTime @default(now())
+}
